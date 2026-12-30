@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول الفاينل</title>
+<style>
+  :root{
+    --bg:#f5f4f0; --card:#ffffff; --ink:#1b1b1f; --muted:#6d6d74;
+    --line:#e4e2dc; --accent:#1d6b57; --accent-soft:#e7f1ed;
+    --exam:#a8261d; --exam-soft:#fbeceb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:17px; line-height:1.65;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 60px}
+  header{padding:26px 2px 10px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+
+  .todaybar{
+    position:sticky; top:0; z-index:10;
+    background:var(--accent); color:#fff;
+    border-radius:14px; padding:12px 14px; margin:14px 0 18px;
+    box-shadow:0 4px 14px rgba(0,0,0,.10);
+  }
+  .todaybar .lbl{display:block;font-size:12px;opacity:.85;letter-spacing:.4px;margin-bottom:2px}
+  .todaybar .main{font-size:16px;font-weight:600;line-height:1.5}
+  .todaybar .next{font-size:13px;opacity:.9;margin-top:4px}
+
+  h2{
+    font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.6px;
+    margin:26px 2px 10px;
+  }
+
+  .exams{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .exams a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;
+    border-bottom:1px solid var(--line);text-decoration:none;color:inherit;font-size:15px}
+  .exams a:last-child{border-bottom:0}
+  .exams .nm{font-weight:600}
+  .exams .dt{color:var(--muted);font-size:14px;white-space:nowrap}
+  .exams a.past{opacity:.42}
+
+  .phase{
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+    margin:30px 2px 12px;padding-bottom:8px;border-bottom:2px solid var(--ink);
+  }
+  .phase .pnum{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;
+    font-size:13px;font-weight:700;flex:0 0 auto;transform:translateY(2px)
+  }
+  .phase .pname{font-size:20px;font-weight:700}
+  .phase .pexam{font-size:13px;color:var(--muted);margin-inline-start:auto}
+
+  .day{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:13px 14px;margin-bottom:10px;
+  }
+  .day.is-today{border:2px solid var(--accent);background:#fbfdfc}
+  .dhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .dow{font-weight:700;font-size:16px}
+  .dnum{color:var(--muted);font-size:14px}
+  .chip{
+    margin-inline-start:auto;font-size:11px;font-weight:700;
+    background:var(--accent-soft);color:var(--accent);
+    padding:2px 8px;border-radius:999px;
+  }
+  .cls{font-size:13px;color:var(--muted);margin:0 0 9px;padding-inline-start:0}
+  .blocks{list-style:none;margin:0;padding:0}
+  .blocks li{font-size:15px;padding:5px 0 5px 0;border-top:1px dashed var(--line)}
+  .blocks li:first-child{border-top:0}
+  .blocks .t{font-weight:700;font-size:14px;color:var(--accent);white-space:nowrap}
+  .todo{
+    margin-top:9px;font-size:14px;background:var(--accent-soft);
+    border-radius:10px;padding:8px 11px;
+  }
+  .todo b{font-weight:700}
+  .day.exam{border:2px solid var(--exam);background:var(--exam-soft)}
+  .day.exam .dhead{margin-bottom:4px}
+  .day.exam .ex{font-size:16px;font-weight:700;color:var(--exam)}
+  .day.exam .ex span{display:block;font-size:14px;font-weight:500;color:#7d2b25;margin-top:2px}
+  .day.exam .pre{font-size:13px;color:#7d2b25;margin-top:7px}
+
+  .note{
+    margin-top:26px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px;font-size:14px;color:#333;
+  }
+  .note b{display:block;margin-bottom:4px;font-size:15px;color:var(--ink)}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>جدول الفاينل</h1>
+    <p class="sub">من الأربعاء 30 ديسمبر لحد آخر امتحان الثلاثاء 19 يناير. مادة واحدة في اليوم، والامتحان اللي جاي هو اللي بتذاكريه.</p>
+  </header>
+
+  <div class="todaybar" id="todaybar">
+    <span class="lbl">النهاردة</span>
+    <div class="main" id="todaytext">…</div>
+    <div class="next" id="nexttext"></div>
+  </div>
+
+  <h2>امتحاناتك</h2>
+  <div class="exams" id="exams">
+    <a href="#d-2027-01-02" data-exam="2027-01-02"><span class="nm">ماث 2</span><span class="dt">السبت 2 يناير · هول 3</span></a>
+    <a href="#d-2027-01-05" data-exam="2027-01-05"><span class="nm">داتابيز</span><span class="dt">الثلاثاء 5 يناير · هول 4</span></a>
+    <a href="#d-2027-01-09" data-exam="2027-01-09"><span class="nm">إلكترونيكس</span><span class="dt">السبت 9 يناير · هول 3</span></a>
+    <a href="#d-2027-01-12" data-exam="2027-01-12"><span class="nm">داتا ستراكتشر</span><span class="dt">الثلاثاء 12 يناير · هول 4</span></a>
+    <a href="#d-2027-01-16" data-exam="2027-01-16"><span class="nm">سيستمز أناليسيس</span><span class="dt">السبت 16 يناير · هول 4</span></a>
+    <a href="#d-2027-01-19" data-exam="2027-01-19"><span class="nm">الاتصال والتواصل</span><span class="dt">الثلاثاء 19 يناير · هول 3</span></a>
+  </div>
+
+  <!-- ===== 1: Math-2 ===== -->
+  <div class="phase"><span class="pnum">1</span><span class="pname">ماث 2</span><span class="pexam">الامتحان السبت 2 يناير</span></div>
+
+  <section class="day" id="d-2026-12-30" data-date="2026-12-30">
+    <div class="dhead"><span class="dow">الأربعاء</span><span class="dnum">30 ديسمبر</span><span class="chip">النهاردة</span></div>
+    <p class="cls">محاضرات: اتصال 9:00 · داتا 11:00 · سيستمز سكشن 14:00</p>
+    <ul class="blocks">
+      <li><span class="t">4:30 – 5:15 م</span><br>التكامل: المحاضرة الأولى وسكشنها (التكامل غير المحدود والتعويض)</li>
+      <li><span class="t">8:00 – 8:40 م</span><br>التكامل بالأجزاء: 8 مسائل</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> سكشن التكامل كله، كل مسألة فيه.</div>
+  </section>
+
+  <section class="day" id="d-2026-12-31" data-date="2026-12-31">
+    <div class="dhead"><span class="dow">الخميس</span><span class="dnum">31 ديسمبر</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>الكسور الجزئية + المعادلات التفاضلية (المتغيرات المنفصلة)</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>راجعي غلطات امبارح بسرعة</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> 10 مسائل كسور جزئية و5 معادلات منفصلة.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-01" data-date="2027-01-01">
+    <div class="dhead"><span class="dow">الجمعة</span><span class="dnum">1 يناير</span></div>
+    <p class="cls">مفيش محاضرات · آخر يوم قبل الامتحان</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>امتحان سنة سابقة بالوقت، وبعده بصّة سريعة على المحاضرات التسعة (5 دقايق لكل واحدة)</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> امتحان كامل + ورقة صغيرة فيها آخر 5 حاجات لسه مش ثابتة، دي اللي تراجعيها الصبح.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-02" data-date="2027-01-02">
+    <div class="dhead"><span class="dow">السبت</span><span class="dnum">2 يناير</span></div>
+    <div class="ex">امتحان ماث 2 <span>10:00 – 12:00 · هول 3 (C2-10)</span></div>
+    <div class="pre">مفيش مذاكرة جديدة. بصّة على الورقة الصغيرة قبل ما تنزلي وبس.</div>
+  </section>
+
+  <!-- ===== 2: Database ===== -->
+  <div class="phase"><span class="pnum">2</span><span class="pname">داتابيز</span><span class="pexam">الامتحان الثلاثاء 5 يناير</span></div>
+
+  <section class="day" id="d-2027-01-03" data-date="2027-01-03">
+    <div class="dhead"><span class="dow">الأحد</span><span class="dnum">3 يناير</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>ER والتحويل لجداول، وبعدها التطبيع 1NF ← 3NF</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>مراجعة سريعة</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> تعملي التطبيع لمشروع المستشفى على ورق من غير ما تبصي في الملف.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-04" data-date="2027-01-04">
+    <div class="dhead"><span class="dow">الاثنين</span><span class="dnum">4 يناير</span></div>
+    <p class="cls">محاضرات: لاب داتا 9:00 · سكشن ماث 11:00 · سكشن داتابيز 14:00</p>
+    <ul class="blocks">
+      <li><span class="t">4:30 – 5:15 م</span><br>SQL: SELECT و JOIN و GROUP BY</li>
+      <li><span class="t">8:00 – 8:40 م</span><br>أسئلة فاينل + بصّة على نوتس المحاضرات</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> 15 استعلام SQL من دماغك، من غير مساعدة.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-05" data-date="2027-01-05">
+    <div class="dhead"><span class="dow">الثلاثاء</span><span class="dnum">5 يناير</span></div>
+    <div class="ex">امتحان داتابيز <span>10:00 – 12:00 · هول 4 (C2-11)</span></div>
+    <div class="pre">مفيش مذاكرة جديدة الصبح. بصّة سريعة على قواعد التطبيع والـ SQL.</div>
+  </section>
+
+  <!-- ===== 3: Electronics ===== -->
+  <div class="phase"><span class="pnum">3</span><span class="pname">إلكترونيكس</span><span class="pexam">الامتحان السبت 9 يناير</span></div>
+
+  <section class="day" id="d-2027-01-06" data-date="2027-01-06">
+    <div class="dhead"><span class="dow">الأربعاء</span><span class="dnum">6 يناير</span></div>
+    <p class="cls">محاضرات: اتصال 9:00 · داتا 11:00 · سيستمز سكشن 14:00</p>
+    <ul class="blocks">
+      <li><span class="t">4:30 – 5:15 م</span><br>النص الأول من محاضرات الإلكترونيكس، واكتبي ورقة قوانين صفحة واحدة</li>
+      <li><span class="t">8:00 – 8:40 م</span><br>مسائل السكاشن اللي خدتيها</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> ورقة قوانين صفحة واحدة، بإيدك مش مطبوعة.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-07" data-date="2027-01-07">
+    <div class="dhead"><span class="dow">الخميس</span><span class="dnum">7 يناير</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>باقي المحاضرات + مسائل على كل جزء</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>راجعي ورقة القوانين</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> 10 مسائل من آخر سكشنين.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-08" data-date="2027-01-08">
+    <div class="dhead"><span class="dow">الجمعة</span><span class="dnum">8 يناير</span></div>
+    <p class="cls">مفيش محاضرات · آخر يوم قبل الامتحان</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>امتحان سنة سابقة بالوقت + بصّة سريعة على المحاضرات</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> امتحان كامل + آخر 3 حاجات مش ثابتة على ورقة.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-09" data-date="2027-01-09">
+    <div class="dhead"><span class="dow">السبت</span><span class="dnum">9 يناير</span></div>
+    <div class="ex">امتحان إلكترونيكس <span>10:00 – 12:00 · هول 3 (C2-10)</span></div>
+    <div class="pre">مفيش مذاكرة جديدة. ورقة القوانين معاك.</div>
+  </section>
+
+  <!-- ===== 4: Data Structure ===== -->
+  <div class="phase"><span class="pnum">4</span><span class="pname">داتا ستراكتشر</span><span class="pexam">الامتحان الثلاثاء 12 يناير</span></div>
+
+  <section class="day" id="d-2027-01-10" data-date="2027-01-10">
+    <div class="dhead"><span class="dow">الأحد</span><span class="dnum">10 يناير</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>التراكيب الخطية: array و linked list و stack و queue، والعمليات والـ complexity</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>مراجعة سريعة</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> تكتبي عمليات stack و queue و linked list بإيدك على ورق.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-11" data-date="2027-01-11">
+    <div class="dhead"><span class="dow">الاثنين</span><span class="dnum">11 يناير</span></div>
+    <p class="cls">محاضرات: لاب داتا 9:00 · سكشن ماث 11:00 · سكشن داتابيز 14:00</p>
+    <ul class="blocks">
+      <li><span class="t">4:30 – 5:15 م</span><br>الشجر (trees) وخوارزميات الترتيب (sorting)</li>
+      <li><span class="t">8:00 – 8:40 م</span><br>أسئلة فاينل + نوتس</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> 10 مسائل على الشجر والترتيب.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-12" data-date="2027-01-12">
+    <div class="dhead"><span class="dow">الثلاثاء</span><span class="dnum">12 يناير</span></div>
+    <div class="ex">امتحان داتا ستراكتشر <span>10:00 – 12:00 · هول 4 (C2-11)</span></div>
+    <div class="pre">مفيش مذاكرة جديدة. راجعي الـ complexity والعمليات بس.</div>
+  </section>
+
+  <!-- ===== 5: Systems Analysis ===== -->
+  <div class="phase"><span class="pnum">5</span><span class="pname">سيستمز أناليسيس</span><span class="pexam">الامتحان السبت 16 يناير</span></div>
+
+  <section class="day" id="d-2027-01-13" data-date="2027-01-13">
+    <div class="dhead"><span class="dow">الأربعاء</span><span class="dnum">13 يناير</span></div>
+    <p class="cls">محاضرات: اتصال 9:00 · داتا 11:00 · سيستمز سكشن 14:00</p>
+    <ul class="blocks">
+      <li><span class="t">4:30 – 5:15 م</span><br>المتطلبات + Context diagram + DFD</li>
+      <li><span class="t">8:00 – 8:40 م</span><br>Use case + Activity diagram</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> ترسمي Context و DFD0 لمشروع المستشفى من دماغك.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-14" data-date="2027-01-14">
+    <div class="dhead"><span class="dow">الخميس</span><span class="dnum">14 يناير</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>Class diagram + Network diagram + حساب التكلفة زي السكشن</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>مراجعة سريعة</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> Class diagram + مسألة تكلفة كاملة لوحدك.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-15" data-date="2027-01-15">
+    <div class="dhead"><span class="dow">الجمعة</span><span class="dnum">15 يناير</span></div>
+    <p class="cls">مفيش محاضرات · آخر يوم قبل الامتحان</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>امتحان سنة سابقة بالوقت + بصّة على الرسومات اللي عملتيها</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> امتحان كامل + قائمة بالرسومات اللي لسه مش ثابتة.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-16" data-date="2027-01-16">
+    <div class="dhead"><span class="dow">السبت</span><span class="dnum">16 يناير</span></div>
+    <div class="ex">امتحان سيستمز أناليسيس <span>10:00 – 12:00 · هول 4 (C2-11)</span></div>
+    <div class="pre">مفيش مذاكرة جديدة.</div>
+  </section>
+
+  <!-- ===== 6: Communication ===== -->
+  <div class="phase"><span class="pnum">6</span><span class="pname">الاتصال والتواصل</span><span class="pexam">الامتحان الثلاثاء 19 يناير</span></div>
+
+  <section class="day" id="d-2027-01-17" data-date="2027-01-17">
+    <div class="dhead"><span class="dow">الأحد</span><span class="dnum">17 يناير</span></div>
+    <p class="cls">مفيش محاضرات</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>محاضرات 1 لحد 5 + بنك الأسئلة بتاعهم</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>مراجعة سريعة</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> بنك أسئلة المحاضرات 1–5 كله.</div>
+  </section>
+
+  <section class="day" id="d-2027-01-18" data-date="2027-01-18">
+    <div class="dhead"><span class="dow">الاثنين</span><span class="dnum">18 يناير</span></div>
+    <p class="cls">آخر يوم قبل الامتحان</p>
+    <ul class="blocks">
+      <li><span class="t">11:00 – 12:30 م</span><br>محاضرات 6 لحد 10 + بنك الأسئلة</li>
+      <li><span class="t">6:00 – 6:20 م</span><br>مراجعة على الأسئلة اللي غلطتي فيها</li>
+    </ul>
+    <div class="todo"><b>تخلصي:</b> بنك أسئلة المحاضرات 6–10 + ورقة بأهم 10 نقاط.</div>
+  </section>
+
+  <section class="day exam" id="d-2027-01-19" data-date="2027-01-19">
+    <div class="dhead"><span class="dow">الثلاثاء</span><span class="dnum">19 يناير</span></div>
+    <div class="ex">امتحان الاتصال والتواصل <span>10:00 – 12:00 · هول 3 (C2-10)</span></div>
+    <div class="pre">آخر امتحان. خلصتي.</div>
+  </section>
+
+  <div class="note">
+    <b>لو حسيتي إن كل حاجة كتير</b>
+    مش مطلوب تلمّي كل المواد في يوم. كل يوم فيه حاجة واحدة بس، ولو خلصتيها اليوم نجح حتى لو مفتحتيش كتاب تاني.
+    وأيام الامتحانات مفيش مذاكرة جديدة: بصّة سريعة على الورقة اللي كتبتيها وبس.
+  </div>
+
+  <footer>الجدول ده بيتحدّث لوحده: بيفتح على النهاردة.</footer>
+</div>
+
+<script>
+(function(){
+  function key(d){
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  var today = new Date();
+  var k = key(today);
+
+  var days = Array.prototype.slice.call(document.querySelectorAll('.day[data-date]'));
+  var cur = document.getElementById(k);
+  var text = document.getElementById('todaytext');
+  var next = document.getElementById('nexttext');
+
+  if (cur) {
+    cur.classList.add('is-today');
+    var chip = cur.querySelector('.chip');
+    if (!chip) {
+      var c = document.createElement('span');
+      c.className = 'chip'; c.textContent = 'النهاردة';
+      cur.querySelector('.dhead').appendChild(c);
+    }
+    var ex = cur.querySelector('.ex');
+    var todo = cur.querySelector('.todo');
+    if (ex) {
+      text.textContent = ex.textContent.trim();
+    } else if (todo) {
+      text.textContent = todo.textContent.trim();
+    }
+  } else if (k < '2026-12-30') {
+    text.textContent = 'الجدول بيبدأ الأربعاء 30 ديسمبر. أول مادة: ماث 2.';
+  } else {
+    text.textContent = 'خلص الفاينل. مبروك.';
+  }
+
+  var exams = Array.prototype.slice.call(document.querySelectorAll('#exams a'));
+  exams.forEach(function(a){ if (a.getAttribute('data-exam') < k) a.classList.add('past'); });
+
+  var upcoming = exams.filter(function(a){ return a.getAttribute('data-exam') >= k; })[0];
+  if (upcoming) {
+    var parts = upcoming.getAttribute('data-exam').split('-');
+    var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+    var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var diff = Math.round((d - t0) / 86400000);
+    var nm = upcoming.querySelector('.nm').textContent;
+    var label = diff === 0 ? 'النهاردة' : (diff === 1 ? 'بكرة' : 'فاضل ' + diff + ' يوم');
+    next.textContent = label + ' على امتحان ' + nm;
+  }
+})();
+</script>
+</body>
+</html>
