@@ -338,7 +338,7 @@
   var k = key(today);
 
   var days = Array.prototype.slice.call(document.querySelectorAll('.day[data-date]'));
-  var cur = document.getElementById(k);
+  var cur = document.getElementById('d-' + k);
   var text = document.getElementById('todaytext');
   var next = document.getElementById('nexttext');
 
@@ -373,7 +373,10 @@
     var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     var diff = Math.round((d - t0) / 86400000);
     var nm = upcoming.querySelector('.nm').textContent;
-    var label = diff === 0 ? 'النهاردة' : (diff === 1 ? 'بكرة' : 'فاضل ' + diff + ' يوم');
+    var label = diff === 0 ? 'النهاردة'
+      : (diff === 1 ? 'بكرة'
+      : (diff === 2 ? 'فاضل يومين'
+      : (diff <= 10 ? 'فاضل ' + diff + ' أيام' : 'فاضل ' + diff + ' يوم')));
     next.textContent = label + ' على امتحان ' + nm;
   }
 })();
